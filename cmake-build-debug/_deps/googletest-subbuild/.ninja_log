@@ -1,0 +1,21 @@
+# ninja log v5
+1	103	7949611693946157	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-mkdir	d402bd8defdc791d
+1	103	7949611693946157	C:/Users/dania/CLionProjects/mpp/shared-file-storage/cmake-build-debug/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-mkdir	d402bd8defdc791d
+106	2883	7949611721726004	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-download	8bc94cd883e0f36c
+106	2883	7949611721726004	C:/Users/dania/CLionProjects/mpp/shared-file-storage/cmake-build-debug/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-download	8bc94cd883e0f36c
+2884	3277	7949611724988464	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-update	1b87e882924176cd
+2884	3277	7949611724988464	C:/Users/dania/CLionProjects/mpp/shared-file-storage/cmake-build-debug/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-update	1b87e882924176cd
+3277	3595	7949611728853785	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-patch	18ff1da89a8c7d00
+3277	3595	7949611728853785	C:/Users/dania/CLionProjects/mpp/shared-file-storage/cmake-build-debug/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-patch	18ff1da89a8c7d00
+3596	3775	7949611730622784	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-configure	9346bfbbe09a8435
+3596	3775	7949611730622784	C:/Users/dania/CLionProjects/mpp/shared-file-storage/cmake-build-debug/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-configure	9346bfbbe09a8435
+3776	3897	7949611731875210	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-build	4dffb27568ab4d7
+3776	3897	7949611731875210	C:/Users/dania/CLionProjects/mpp/shared-file-storage/cmake-build-debug/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-build	4dffb27568ab4d7
+3897	3998	7949611732881983	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-install	322d29efc0e71fa4
+3897	3998	7949611732881983	C:/Users/dania/CLionProjects/mpp/shared-file-storage/cmake-build-debug/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-install	322d29efc0e71fa4
+3999	4099	7949611733900633	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-test	c0a153fd9e2e2050
+3999	4099	7949611733900633	C:/Users/dania/CLionProjects/mpp/shared-file-storage/cmake-build-debug/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-test	c0a153fd9e2e2050
+4100	4235	7949611735250487	CMakeFiles/googletest-populate-complete	10e5c009189ae1f6
+4100	4235	7949611735250487	googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-done	10e5c009189ae1f6
+4100	4235	7949611735250487	C:/Users/dania/CLionProjects/mpp/shared-file-storage/cmake-build-debug/_deps/googletest-subbuild/CMakeFiles/googletest-populate-complete	10e5c009189ae1f6
+4100	4235	7949611735250487	C:/Users/dania/CLionProjects/mpp/shared-file-storage/cmake-build-debug/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-done	10e5c009189ae1f6

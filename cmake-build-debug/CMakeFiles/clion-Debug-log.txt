@@ -1,0 +1,5 @@
+"C:\Program Files\JetBrains\CLion 2023.2.2\bin\cmake\win\x64\bin\cmake.exe" -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_MAKE_PROGRAM=C:/Program Files/JetBrains/CLion 2023.2.2/bin/ninja/win/x64/ninja.exe" -G Ninja -S C:\Users\dania\CLionProjects\mpp\shared-file-storage -B C:\Users\dania\CLionProjects\mpp\shared-file-storage\cmake-build-debug
+-- Found Python3: C:/Program Files/WindowsApps/PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0/python3.11.exe (found version "3.11.9") found components: Interpreter 
+-- Configuring done (19.9s)
+-- Generating done (0.1s)
+-- Build files have been written to: C:/Users/dania/CLionProjects/mpp/shared-file-storage/cmake-build-debug
