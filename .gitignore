@@ -39,3 +39,10 @@
 
 # debug information files
 *.dwo
+
+CMakeFiles/
+cmake-build-*/
+build/
+
+.idea/
+*.iml
