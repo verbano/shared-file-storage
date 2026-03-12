@@ -46,3 +46,4 @@ build/
 
 .idea/
 *.iml
+cmake-build-debug/

@@ -1,5 +1,0 @@
-if(EXISTS "C:/Users/dania/CLionProjects/mpp/shared-file-storage/cmake-build-debug/server/server_tests[1]_tests.cmake")
-  include("C:/Users/dania/CLionProjects/mpp/shared-file-storage/cmake-build-debug/server/server_tests[1]_tests.cmake")
-else()
-  add_test(server_tests_NOT_BUILT server_tests_NOT_BUILT)
-endif()
