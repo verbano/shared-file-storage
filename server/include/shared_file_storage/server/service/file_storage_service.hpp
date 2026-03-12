@@ -45,6 +45,15 @@ public:
     [[nodiscard]] StorageExpected<void> delete_file(const FileName& file_name);
 
 private:
+    enum class UploadStartMode {
+        create_new,
+        resume_existing,
+    };
+
+    [[nodiscard]] StorageExpected<UploadOperation> start_upload(
+        const UploadRequest& request,
+        UploadStartMode mode
+    );
     [[nodiscard]] StorageExpected<void> validate_quota_for_upload(const UploadRequest& request) const;
     [[nodiscard]] StorageExpected<void> bootstrap_known_files();
 

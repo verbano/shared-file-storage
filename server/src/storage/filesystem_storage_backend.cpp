@@ -24,6 +24,16 @@ StorageError make_io_error(const std::string& message) {
     return StorageError(StorageErrorCode::io_failure, message);
 }
 
+StorageExpected<bool> exists_with_error(const std::filesystem::path& path, const std::string& error_message) {
+    std::error_code error_code;
+    const bool exists = std::filesystem::exists(path, error_code);
+    if (error_code) {
+        return std::unexpected(make_io_error(error_message));
+    }
+
+    return exists;
+}
+
 }  // namespace
 
 FileReadHandle::FileReadHandle(std::filesystem::path file_path, FileMetadata metadata, std::ifstream stream)
@@ -246,26 +256,12 @@ StorageExpected<FileMetadata> FilesystemStorageBackend::get_metadata(const FileN
 
 StorageExpected<bool> FilesystemStorageBackend::file_exists(const FileName& file_name) const {
     std::lock_guard lock(mutex_);
-
-    std::error_code error_code;
-    const bool exists = std::filesystem::exists(final_path_for(file_name), error_code);
-    if (error_code) {
-        return std::unexpected(make_io_error("Failed to check file existence."));
-    }
-
-    return exists;
+    return exists_with_error(final_path_for(file_name), "Failed to check file existence.");
 }
 
 StorageExpected<bool> FilesystemStorageBackend::upload_exists(const FileName& file_name) const {
     std::lock_guard lock(mutex_);
-
-    std::error_code error_code;
-    const bool exists = std::filesystem::exists(staging_path_for(file_name), error_code);
-    if (error_code) {
-        return std::unexpected(make_io_error("Failed to check upload existence."));
-    }
-
-    return exists;
+    return exists_with_error(staging_path_for(file_name), "Failed to check upload existence.");
 }
 
 StorageExpected<FileSize> FilesystemStorageBackend::total_size_bytes() const {
@@ -322,18 +318,25 @@ StorageExpected<FileWriteHandle> FilesystemStorageBackend::create_upload(const U
         return std::unexpected(ensure_result.error());
     }
 
-    std::error_code error_code;
-    const bool final_exists = std::filesystem::exists(final_path_for(request.file_name), error_code);
-    if (error_code) {
-        return std::unexpected(make_io_error("Failed to inspect target file before upload creation."));
+    auto final_exists = exists_with_error(
+        final_path_for(request.file_name),
+        "Failed to inspect target file before upload creation."
+    );
+    if (!final_exists) {
+        return std::unexpected(final_exists.error());
     }
 
-    if (final_exists && request.overwrite_mode == OverwriteMode::reject_existing) {
+    if (final_exists.value() && request.overwrite_mode == OverwriteMode::reject_existing) {
         return std::unexpected(StorageError(StorageErrorCode::file_already_exists, "Target file already exists."));
     }
 
     const auto staging_path = staging_path_for(request.file_name);
-    if (std::filesystem::exists(staging_path, error_code)) {
+    auto staging_exists = exists_with_error(staging_path, "Failed to inspect staging file before upload creation.");
+    if (!staging_exists) {
+        return std::unexpected(staging_exists.error());
+    }
+
+    if (staging_exists.value()) {
         return std::unexpected(StorageError(StorageErrorCode::upload_in_progress, "Upload staging file already exists."));
     }
 
@@ -359,11 +362,16 @@ StorageExpected<FileWriteHandle> FilesystemStorageBackend::resume_upload(const U
     }
 
     const auto staging_path = staging_path_for(request.file_name);
-    std::error_code error_code;
-    if (!std::filesystem::exists(staging_path, error_code)) {
+    auto staging_exists = exists_with_error(staging_path, "Failed to inspect staging file for resume.");
+    if (!staging_exists) {
+        return std::unexpected(staging_exists.error());
+    }
+
+    if (!staging_exists.value()) {
         return std::unexpected(StorageError(StorageErrorCode::file_not_found, "Upload staging file does not exist."));
     }
 
+    std::error_code error_code;
     const auto current_size = std::filesystem::file_size(staging_path, error_code);
     if (error_code) {
         return std::unexpected(make_io_error("Failed to read staging file size."));
@@ -422,16 +430,16 @@ std::filesystem::path FilesystemStorageBackend::staging_path_for(const FileName&
 }
 
 StorageExpected<FileMetadata> FilesystemStorageBackend::read_metadata(const std::filesystem::path& file_path) const {
-    std::error_code error_code;
-    const bool exists = std::filesystem::exists(file_path, error_code);
-    if (error_code) {
-        return std::unexpected(make_io_error("Failed to inspect file metadata: " + file_path.string()));
+    auto exists = exists_with_error(file_path, "Failed to inspect file metadata: " + file_path.string());
+    if (!exists) {
+        return std::unexpected(exists.error());
     }
 
-    if (!exists) {
+    if (!exists.value()) {
         return std::unexpected(StorageError(StorageErrorCode::file_not_found, "File does not exist."));
     }
 
+    std::error_code error_code;
     const auto file_size = std::filesystem::file_size(file_path, error_code);
     if (error_code) {
         return std::unexpected(make_io_error("Failed to read file size: " + file_path.string()));

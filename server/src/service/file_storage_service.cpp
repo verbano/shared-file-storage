@@ -88,24 +88,17 @@ StorageExpected<FileStorageService::DownloadOperation> FileStorageService::open_
 }
 
 StorageExpected<FileStorageService::UploadOperation> FileStorageService::begin_upload(const UploadRequest& request) {
-    if (auto quota_result = validate_quota_for_upload(request); !quota_result) {
-        return std::unexpected(quota_result.error());
-    }
-
-    auto lease = state_manager_.try_acquire_write(request.file_name);
-    if (!lease) {
-        return std::unexpected(lease.error());
-    }
-
-    auto handle = backend_.create_upload(request);
-    if (!handle) {
-        return std::unexpected(handle.error());
-    }
-
-    return UploadOperation(backend_, std::move(handle.value()), std::move(lease.value()));
+    return start_upload(request, UploadStartMode::create_new);
 }
 
 StorageExpected<FileStorageService::UploadOperation> FileStorageService::resume_upload(const UploadRequest& request) {
+    return start_upload(request, UploadStartMode::resume_existing);
+}
+
+StorageExpected<FileStorageService::UploadOperation> FileStorageService::start_upload(
+    const UploadRequest& request,
+    const UploadStartMode mode
+) {
     if (auto quota_result = validate_quota_for_upload(request); !quota_result) {
         return std::unexpected(quota_result.error());
     }
@@ -115,7 +108,9 @@ StorageExpected<FileStorageService::UploadOperation> FileStorageService::resume_
         return std::unexpected(lease.error());
     }
 
-    auto handle = backend_.resume_upload(request);
+    auto handle = mode == UploadStartMode::create_new
+                      ? backend_.create_upload(request)
+                      : backend_.resume_upload(request);
     if (!handle) {
         return std::unexpected(handle.error());
     }
