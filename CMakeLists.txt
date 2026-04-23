@@ -21,3 +21,13 @@ if(BUILD_TESTING)
 endif()
 
 add_subdirectory(server)
+
+find_package(Qt6 QUIET COMPONENTS Core Widgets Network Test)
+if(Qt6_FOUND)
+    add_subdirectory(client)
+else()
+    find_package(Qt5 QUIET COMPONENTS Core Widgets Network Test)
+    if(Qt5_FOUND)
+        add_subdirectory(client)
+    endif()
+endif()
