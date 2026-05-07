@@ -13,6 +13,7 @@ class QProgressBar;
 class QPushButton;
 class QSpinBox;
 class QTableView;
+class QWidget;
 
 namespace shared_file_storage::client {
 
@@ -44,6 +45,8 @@ private slots:
 private:
     [[nodiscard]] QString selectedFileName() const;
     [[nodiscard]] bool modelContainsFile(const QString& fileName) const;
+    void beginTransferUi(const QString& statusText);
+    void endTransferUi(const QString& statusText);
     void setConnectedState(bool connected);
     void buildUi();
 
@@ -58,6 +61,7 @@ private:
     QPushButton* downloadButton_{nullptr};
     QPushButton* deleteButton_{nullptr};
     QTableView* fileTable_{nullptr};
+    QWidget* statusPanel_{nullptr};
     QProgressBar* progressBar_{nullptr};
     QLabel* statusLabel_{nullptr};
     QStandardItemModel model_;

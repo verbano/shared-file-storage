@@ -33,6 +33,7 @@ void NetworkWorker::connectToServer(const QString& host, const quint16 port) {
         return;
     }
 
+    connected_ = true;
     emit connected();
     emit operationSucceeded("Connected to " + host + ":" + QString::number(port));
 }
@@ -40,7 +41,7 @@ void NetworkWorker::connectToServer(const QString& host, const quint16 port) {
 void NetworkWorker::disconnectFromServer() {
     auto& tcpSocket = socket();
     if (tcpSocket.state() == QAbstractSocket::UnconnectedState) {
-        emit disconnected();
+        emitDisconnectedIfNeeded();
         return;
     }
 
@@ -48,7 +49,7 @@ void NetworkWorker::disconnectFromServer() {
     sendCommandExpectOk(protocol::makeCommand("QUIT"), &ignored);
     tcpSocket.disconnectFromHost();
     tcpSocket.waitForDisconnected(1000);
-    emit disconnected();
+    emitDisconnectedIfNeeded();
 }
 
 void NetworkWorker::refreshFiles() {
@@ -291,6 +292,7 @@ bool NetworkWorker::ensureConnected() {
         return true;
     }
 
+    emitDisconnectedIfNeeded();
     fail("Not connected to server.");
     return false;
 }
@@ -298,8 +300,29 @@ bool NetworkWorker::ensureConnected() {
 QTcpSocket& NetworkWorker::socket() {
     if (socket_ == nullptr) {
         socket_ = std::make_unique<QTcpSocket>();
+        connect(socket_.get(), &QAbstractSocket::disconnected, this, [this] {
+            emitDisconnectedIfNeeded();
+        });
+        connect(socket_.get(), &QAbstractSocket::errorOccurred, this, &NetworkWorker::handleSocketError);
     }
     return *socket_;
+}
+
+void NetworkWorker::emitDisconnectedIfNeeded() {
+    if (!connected_) {
+        return;
+    }
+
+    connected_ = false;
+    emit disconnected();
+}
+
+void NetworkWorker::handleSocketError(const QAbstractSocket::SocketError error) {
+    if (error == QAbstractSocket::RemoteHostClosedError || error == QAbstractSocket::NetworkError ||
+        error == QAbstractSocket::HostNotFoundError || error == QAbstractSocket::ConnectionRefusedError ||
+        error == QAbstractSocket::SocketTimeoutError) {
+        emitDisconnectedIfNeeded();
+    }
 }
 
 bool NetworkWorker::sendCommandExpectOk(const QString& command, QString* payload) {
@@ -322,6 +345,9 @@ bool NetworkWorker::sendCommandExpectOk(const QString& command, QString* payload
 }
 
 void NetworkWorker::fail(const QString& message) {
+    if (socket_ != nullptr && socket_->state() != QAbstractSocket::ConnectedState) {
+        emitDisconnectedIfNeeded();
+    }
     emit operationFailed(message);
 }
 

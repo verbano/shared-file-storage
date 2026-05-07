@@ -47,3 +47,7 @@ build/
 .idea/
 *.iml
 cmake-build-debug/
+
+client/docs/
+client/resources/
+test-files/

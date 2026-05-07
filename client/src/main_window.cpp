@@ -7,11 +7,13 @@
 #include <QFileDialog>
 #include <QHeaderView>
 #include <QHBoxLayout>
+#include <QIcon>
 #include <QItemSelectionModel>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QMetaObject>
+#include <QFrame>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QSpinBox>
@@ -19,6 +21,7 @@
 #include <QStyle>
 #include <QTableView>
 #include <QToolBar>
+#include <QToolTip>
 #include <QVBoxLayout>
 
 namespace shared_file_storage::client {
@@ -112,8 +115,7 @@ void MainWindow::onUploadClicked() {
         overwrite = true;
     }
 
-    progressBar_->setValue(0);
-    statusLabel_->setText("Uploading " + info.fileName());
+    beginTransferUi("Uploading " + info.fileName());
     emit requestUpload(path, overwrite);
 }
 
@@ -128,8 +130,7 @@ void MainWindow::onDownloadClicked() {
         return;
     }
 
-    progressBar_->setValue(0);
-    statusLabel_->setText("Downloading " + name);
+    beginTransferUi("Downloading " + name);
     emit requestDownload(name, path);
 }
 
@@ -164,11 +165,11 @@ void MainWindow::applyFiles(const RemoteFileList files) {
 }
 
 void MainWindow::showSuccess(const QString& message) {
-    statusLabel_->setText(message);
+    endTransferUi(message);
 }
 
 void MainWindow::showFailure(const QString& message) {
-    statusLabel_->setText(message);
+    endTransferUi(message);
     QMessageBox::warning(this, "Operation failed", message);
 }
 
@@ -197,9 +198,25 @@ bool MainWindow::modelContainsFile(const QString& fileName) const {
     return false;
 }
 
+void MainWindow::beginTransferUi(const QString& statusText) {
+    progressBar_->setValue(0);
+    progressBar_->show();
+    statusLabel_->setText(statusText);
+}
+
+void MainWindow::endTransferUi(const QString& statusText) {
+    progressBar_->setValue(0);
+    progressBar_->hide();
+    statusLabel_->setText(statusText);
+}
+
 void MainWindow::setConnectedState(const bool connected) {
     connected_ = connected;
     connectButton_->setText(connected ? "Disconnect" : "Connect");
+    connectButton_->setProperty("connected", connected);
+    connectButton_->style()->unpolish(connectButton_);
+    connectButton_->style()->polish(connectButton_);
+    connectButton_->update();
     refreshButton_->setEnabled(connected);
     uploadButton_->setEnabled(connected);
     downloadButton_->setEnabled(connected);
@@ -207,7 +224,7 @@ void MainWindow::setConnectedState(const bool connected) {
     hostEdit_->setEnabled(!connected);
     portSpin_->setEnabled(!connected);
     if (!connected) {
-        statusLabel_->setText("Disconnected");
+        endTransferUi("Disconnected");
         model_.removeRows(0, model_.rowCount());
     }
 }
@@ -215,18 +232,134 @@ void MainWindow::setConnectedState(const bool connected) {
 void MainWindow::buildUi() {
     setWindowTitle("Shared File Storage");
     resize(860, 520);
+    setStyleSheet(
+        "QMainWindow {"
+        "  background: #f3f6fb;"
+        "}"
+        "QWidget {"
+        "  color: #1f2937;"
+        "  font-size: 13px;"
+        "}"
+        "QLabel {"
+        "  color: #374151;"
+        "}"
+        "QLineEdit, QSpinBox {"
+        "  background: #ffffff;"
+        "  border: 1px solid #cbd5e1;"
+        "  border-radius: 6px;"
+        "  padding: 6px 8px;"
+        "  min-height: 18px;"
+        "}"
+        "QLineEdit:focus, QSpinBox:focus {"
+        "  border: 1px solid #2563eb;"
+        "}"
+        "QPushButton {"
+        "  background: #ffffff;"
+        "  border: 1px solid #cbd5e1;"
+        "  border-radius: 6px;"
+        "  padding: 7px 12px;"
+        "}"
+        "QPushButton:hover {"
+        "  background: #eff6ff;"
+        "  border-color: #93c5fd;"
+        "}"
+        "QPushButton:pressed {"
+        "  background: #dbeafe;"
+        "}"
+        "QPushButton:disabled {"
+        "  color: #94a3b8;"
+        "  background: #f8fafc;"
+        "  border-color: #e2e8f0;"
+        "}"
+        "QPushButton#connectButton {"
+        "  background: #2563eb;"
+        "  color: white;"
+        "  border: 1px solid #1d4ed8;"
+        "  font-weight: 600;"
+        "}"
+        "QPushButton#connectButton:hover {"
+        "  background: #1d4ed8;"
+        "}"
+        "QPushButton#connectButton[connected=\"true\"] {"
+        "  background: #ef4444;"
+        "  border: 1px solid #dc2626;"
+        "}"
+        "QPushButton#connectButton[connected=\"true\"]:hover {"
+        "  background: #dc2626;"
+        "}"
+        "QPushButton#toolButton {"
+        "  min-width: 38px;"
+        "  max-width: 38px;"
+        "  min-height: 38px;"
+        "  max-height: 38px;"
+        "  padding: 0;"
+        "}"
+        "QToolBar {"
+        "  background: #ffffff;"
+        "  border: 1px solid #dbe3ef;"
+        "  border-radius: 8px;"
+        "  spacing: 6px;"
+        "  padding: 6px;"
+        "}"
+        "QTableView {"
+        "  background: #ffffff;"
+        "  alternate-background-color: #f8fafc;"
+        "  border: 1px solid #dbe3ef;"
+        "  border-radius: 8px;"
+        "  gridline-color: #eef2f7;"
+        "  selection-background-color: #dbeafe;"
+        "  selection-color: #0f172a;"
+        "}"
+        "QTableView::item {"
+        "  padding: 8px 6px;"
+        "}"
+        "QTableView::item:hover {"
+        "  background: #eff6ff;"
+        "}"
+        "QHeaderView::section {"
+        "  background: #eff4fb;"
+        "  color: #475569;"
+        "  border: none;"
+        "  border-bottom: 1px solid #dbe3ef;"
+        "  padding: 8px;"
+        "  font-weight: 600;"
+        "}"
+        "QWidget#statusPanel {"
+        "  background: #ffffff;"
+        "  border: 1px solid #dbe3ef;"
+        "  border-radius: 8px;"
+        "}"
+        "QLabel#statusLabel {"
+        "  color: #475569;"
+        "  font-weight: 500;"
+        "}"
+        "QProgressBar {"
+        "  background: #e5e7eb;"
+        "  border: none;"
+        "  border-radius: 5px;"
+        "  min-height: 10px;"
+        "  max-height: 10px;"
+        "}"
+        "QProgressBar::chunk {"
+        "  background: #22c55e;"
+        "  border-radius: 5px;"
+        "}"
+    );
 
     auto* central = new QWidget(this);
     auto* rootLayout = new QVBoxLayout(central);
-    rootLayout->setContentsMargins(10, 10, 10, 10);
-    rootLayout->setSpacing(8);
+    rootLayout->setContentsMargins(14, 14, 14, 14);
+    rootLayout->setSpacing(10);
 
     auto* topLayout = new QHBoxLayout();
+    topLayout->setSpacing(8);
     hostEdit_ = new QLineEdit("127.0.0.1", central);
+    hostEdit_->setPlaceholderText("Server address");
     portSpin_ = new QSpinBox(central);
     portSpin_->setRange(1, 65535);
     portSpin_->setValue(9090);
-    connectButton_ = new QPushButton(style()->standardIcon(QStyle::SP_DialogApplyButton), "Connect", central);
+    connectButton_ = new QPushButton("Connect", central);
+    connectButton_->setObjectName("connectButton");
 
     topLayout->addWidget(new QLabel("Host", central));
     topLayout->addWidget(hostEdit_, 1);
@@ -236,11 +369,15 @@ void MainWindow::buildUi() {
     rootLayout->addLayout(topLayout);
 
     auto* toolbar = new QToolBar(central);
-    toolbar->setIconSize({18, 18});
+    toolbar->setIconSize({20, 20});
     refreshButton_ = new QPushButton(style()->standardIcon(QStyle::SP_BrowserReload), "", central);
     uploadButton_ = new QPushButton(style()->standardIcon(QStyle::SP_ArrowUp), "", central);
     downloadButton_ = new QPushButton(style()->standardIcon(QStyle::SP_ArrowDown), "", central);
     deleteButton_ = new QPushButton(style()->standardIcon(QStyle::SP_TrashIcon), "", central);
+    refreshButton_->setObjectName("toolButton");
+    uploadButton_->setObjectName("toolButton");
+    downloadButton_->setObjectName("toolButton");
+    deleteButton_->setObjectName("toolButton");
     refreshButton_->setToolTip("Refresh");
     uploadButton_->setToolTip("Upload");
     downloadButton_->setToolTip("Download");
@@ -257,19 +394,32 @@ void MainWindow::buildUi() {
     fileTable_->setSelectionBehavior(QAbstractItemView::SelectRows);
     fileTable_->setSelectionMode(QAbstractItemView::SingleSelection);
     fileTable_->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    fileTable_->setAlternatingRowColors(true);
+    fileTable_->setShowGrid(false);
+    fileTable_->verticalHeader()->setVisible(false);
+    fileTable_->horizontalHeader()->setHighlightSections(false);
+    fileTable_->setMouseTracking(true);
+    fileTable_->verticalHeader()->setDefaultSectionSize(36);
     fileTable_->horizontalHeader()->setSectionResizeMode(NameColumn, QHeaderView::Stretch);
     fileTable_->horizontalHeader()->setSectionResizeMode(SizeColumn, QHeaderView::ResizeToContents);
     fileTable_->horizontalHeader()->setSectionResizeMode(ModifiedColumn, QHeaderView::ResizeToContents);
     rootLayout->addWidget(fileTable_, 1);
 
-    auto* bottomLayout = new QHBoxLayout();
-    progressBar_ = new QProgressBar(central);
+    statusPanel_ = new QFrame(central);
+    statusPanel_->setObjectName("statusPanel");
+    auto* bottomLayout = new QHBoxLayout(statusPanel_);
+    bottomLayout->setContentsMargins(12, 8, 12, 8);
+    bottomLayout->setSpacing(10);
+
+    progressBar_ = new QProgressBar(statusPanel_);
     progressBar_->setRange(0, 1000);
     progressBar_->setTextVisible(false);
-    statusLabel_ = new QLabel("Disconnected", central);
+    progressBar_->hide();
+    statusLabel_ = new QLabel("Disconnected", statusPanel_);
+    statusLabel_->setObjectName("statusLabel");
     bottomLayout->addWidget(progressBar_, 1);
     bottomLayout->addWidget(statusLabel_, 2);
-    rootLayout->addLayout(bottomLayout);
+    rootLayout->addWidget(statusPanel_);
 
     setCentralWidget(central);
 

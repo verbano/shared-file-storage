@@ -38,10 +38,13 @@ private:
 
     [[nodiscard]] bool ensureConnected();
     [[nodiscard]] QTcpSocket& socket();
+    void emitDisconnectedIfNeeded();
+    void handleSocketError(QAbstractSocket::SocketError error);
     [[nodiscard]] bool sendCommandExpectOk(const QString& command, QString* payload = nullptr);
     void fail(const QString& message);
 
     std::unique_ptr<QTcpSocket> socket_;
+    bool connected_{false};
 };
 
 }  // namespace shared_file_storage::client
